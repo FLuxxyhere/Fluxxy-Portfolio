@@ -8,8 +8,8 @@ export const profile = {
   email: 'workwithfluxxy@gmail.com',
   tagline: 'Shoot it. Cut it. Ship it.',
   motto: 'From Lens to Timeline I Got It Covered XD.',
-  avatar: 'assets/avatar.png',
-  photo: 'assets/photo.jpg',
+  avatar: 'avatar.png',
+  photo: 'photo.jpg',
   bio: [
     "Hey, it's Fluxxy! Video editor with 4+ years of experience and a year behind the lens as a videographer.",
     'Mastering Adobe Premiere Pro, After Effects and Photoshop. From cinematic stories to eye-catching social media edits, I bring creativity and clean execution to every frame.',
@@ -35,7 +35,7 @@ export const spotifyPlaylist = 'https://open.spotify.com/playlist/37i9dQZEVXgzvb
 // Each category = one folder in "My Works". Add YouTube IDs (the part after v= or /shorts/).
 export const categories = [
   {
-    id: 'long', title: 'Long Form', icon: 'assets/cat-long.png',
+    id: 'long', title: 'Long Form', icon: 'cat-long.png',
     blurb: 'Engaging long-form content with seamless storytelling, dynamic pacing and polished visuals that keep audiences watching from start to finish.',
     videos: [
       { yt: 'JOidK7UcKzI', title: 'Podcast Intro' },
@@ -44,7 +44,7 @@ export const categories = [
     ],
   },
   {
-    id: 'short', title: 'Short Form', icon: 'assets/cat-short.png',
+    id: 'short', title: 'Short Form', icon: 'cat-short.png',
     blurb: 'High-impact, fast-paced edits designed to grab attention within seconds and maximise engagement across Reels, Shorts and TikTok.',
     videos: [
       { yt: '_nOGS3q9otk', title: 'Before & After Comparison for Instagram' },
@@ -53,7 +53,7 @@ export const categories = [
     ],
   },
   {
-    id: 'ai', title: 'AI UGC | VSL', icon: 'assets/cat-ai.png',
+    id: 'ai', title: 'AI UGC | VSL', icon: 'cat-ai.png',
     blurb: 'The latest AI-powered workflows, motion tools and creative automation to produce modern, trend-driven ads with speed.',
     videos: [
       { yt: '8WsSxTu19_U', title: 'MyFitnessCoach App' },
@@ -62,7 +62,7 @@ export const categories = [
     ],
   },
   {
-    id: 'doc', title: 'Documentary', icon: 'assets/cat-doc.png',
+    id: 'doc', title: 'Documentary', icon: 'cat-doc.png',
     blurb: 'Real stories turned into compelling visual narratives through cinematic editing, thoughtful pacing, immersive sound design and emotional storytelling.',
     videos: [
       { yt: 'hYudO4wp4VU', title: 'The Disturbing History of Coca Cola' },
@@ -71,7 +71,7 @@ export const categories = [
     ],
   },
   {
-    id: 'cine', title: 'Cinematic', icon: 'assets/cat-cine.png',
+    id: 'cine', title: 'Cinematic', icon: 'cat-cine.png',
     blurb: 'Fashion films and event pieces with a cinematic grade, rhythm and sound.',
     videos: [
       { yt: '5G1plOa5Zo4', title: 'Fashion Film for Abal Attire' },
@@ -79,7 +79,7 @@ export const categories = [
     ],
   },
   {
-    id: 're', title: 'Real Estate', icon: 'assets/cat-re.png',
+    id: 're', title: 'Real Estate', icon: 'cat-re.png',
     blurb: 'Talking heads, motion graphics and property content that sells.',
     videos: [
       { yt: 'jjuQWKvRfv4', title: 'GRC 2' },

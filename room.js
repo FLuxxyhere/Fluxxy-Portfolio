@@ -8,7 +8,7 @@ const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 // personal link: ?hi=Company puts a greeting on the sticky note
 const HI = (params.get('hi') || '').replace(/[^\p{L}\p{N} &.'-]/gu, '').slice(0, 18);
-const DIR = 'assets/room/';
+const DIR = './';
 const GROUPS = ['sun', 'lamp', 'neon', 'glow'];
 const ASPECT = 2; // every render is 2:1
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -295,7 +295,7 @@ radio.querySelector('.rx').onclick = () => { radioOn = false; radio.hidden = tru
 // ── Poster preview lightbox ──────────────────────────────────
 const lb = $('#lightbox');
 function openPoster(cat) {
-  lb.querySelector('.lb-poster img').src = `assets/room/poster-${cat.id}.webp`;
+  lb.querySelector('.lb-poster img').src = `poster-${cat.id}.webp`;
   lb.querySelector('h2').textContent = cat.title;
   lb.querySelector('.lb-blurb').textContent = cat.blurb;
   const thumbs = lb.querySelector('.lb-thumbs');
@@ -353,7 +353,7 @@ function loop(now) {
 (async () => {
   const bar = $('#loader .lbar i'); let n = 0; const step = (p) => p.then((x) => { bar.style.width = (++n / 8) * 100 + '%'; return x; });
   try {
-    const [meta, ids, depth, lg] = await Promise.all([step(fetch(DIR + 'room.json').then((r) => r.json())), step(loadImg(DIR + 'ids.png')), step(loadImg(DIR + 'depth.png')), step(loadImg('assets/logo.png')), ...GROUPS.map((g, i) => step(loadImg(`${DIR}a-${g}.webp`)).then((im) => { (stills.a ||= [])[i] = newTex(im); }))]);
+    const [meta, ids, depth, lg] = await Promise.all([step(fetch(DIR + 'room.json').then((r) => r.json())), step(loadImg(DIR + 'ids.png')), step(loadImg(DIR + 'depth.png')), step(loadImg('logo.png')), ...GROUPS.map((g, i) => step(loadImg(`${DIR}a-${g}.webp`)).then((im) => { (stills.a ||= [])[i] = newTex(im); }))]);
     IDS = meta.ids; quads = meta.quads; FR = meta.frames; logo = lg;
     const c = mk(ids.width, ids.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(ids, 0, 0); maskPx = g.getImageData(0, 0, c.width, c.height);
     T.ids = newTex(ids, true); T.depth = newTex(depth); filmTex = newTex();

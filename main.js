@@ -26,10 +26,10 @@ const FRAMES = 21, COLS = 7, MID = 10;            // sprite sheet: 21 angles, âˆ
 
 function buildDesktop() {
   const d = $('#icons');
-  desktopItems.forEach((it) => { new Image().src = `assets/icons3d/${it.id}.webp`; });   // ready before the boot screen ends
+  desktopItems.forEach((it) => { new Image().src = `${it.id}.webp`; });   // ready before the boot screen ends
   d.innerHTML = desktopItems.map((it, i) => `
     <button class="dicon" data-i="${i}" style="--x:${it.at[0]}%;--y:${it.at[1]}%;--px:${it.phone[0]}%;--py:${it.phone[1]}%;--k:${it.size};--l:${it.lift}%">
-      <span class="dimg" style="background-image:url(assets/icons3d/${it.id}.webp)"></span><span class="dlabel">${it.label}</span>
+      <span class="dimg" style="background-image:url(${it.id}.webp)"></span><span class="dlabel">${it.label}</span>
     </button>`).join('');
   const els = [...d.children], open = (b) => desktopItems[b.dataset.i].open();
   const select = (b) => els.forEach((x) => x.classList.toggle('sel', x === b));
@@ -119,7 +119,7 @@ function buildStart() {
   ];
   const m = $('#startmenu');
   m.innerHTML = `
-    <header><img src="${profile.avatar}" alt=""><img class="sm-logo" src="assets/logo.png" alt="${profile.name}"></header>
+    <header><img src="${profile.avatar}" alt=""><img class="sm-logo" src="logo.png" alt="${profile.name}"></header>
     <div class="sm-cols">
       <ul class="sm-left">${left.map(([t, s, ic], i) => `<li data-l="${i}"><span class="smi">${ic}</span><span><b>${t}</b><small>${s}</small></span></li>`).join('')}
         <li class="sep"></li>

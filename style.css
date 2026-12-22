@@ -53,10 +53,10 @@ body.dragging iframe { pointer-events: none; }
 #wall { position: absolute; inset: 0 0 var(--tb-h); overflow: hidden; background: linear-gradient(#1654cd, #96cbfa 55%); }
 /* meadow in four layers; main.js slides each one by its depth */
 .ly { position: absolute; inset: -5%; background: center / cover no-repeat; will-change: transform; }
-.ly[data-ly="clouds-far"] { background-image: url(../assets/meadow/clouds-far.webp); }
-.ly[data-ly="clouds-near"] { background-image: url(../assets/meadow/clouds-near.webp); }
-.ly[data-ly="hill"] { background-image: url(../assets/meadow/hill.webp); }
-.ly[data-ly="grass"] { background-image: url(../assets/meadow/grass.webp); }
+.ly[data-ly="clouds-far"] { background-image: url(clouds-far.webp); }
+.ly[data-ly="clouds-near"] { background-image: url(clouds-near.webp); }
+.ly[data-ly="hill"] { background-image: url(hill.webp); }
+.ly[data-ly="grass"] { background-image: url(grass.webp); }
 .tint { position: absolute; inset: 0; transition: background 1s; }
 body[data-tod="sunset"] .tint { background: linear-gradient(#ff5e3a55, #ffb14a4d 50%, #7a2a1033); }
 body[data-tod="night"] .tint { background: linear-gradient(#050a2ab8, #0a1a4a8c 55%, #030b1a99); }
