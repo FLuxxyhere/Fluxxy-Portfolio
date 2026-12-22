@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fluxxy XP – Video Editor & Videographer</title>
+  <meta name="description" content="Fluxxy – video editor (4+ years) and videographer. Long form, short form, AI UGC, documentary, cinematic and real estate edits.">
+  <meta property="og:title" content="Fluxxy XP – Video Editor & Videographer">
+  <meta property="og:description" content="Shoot it. Cut it. Ship it. Boot up my desktop and watch the edits.">
+  <meta property="og:image" content="assets/wallpaper.jpg">
+  <meta name="theme-color" content="#245edb">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="css/style.css?v=028f34ed">
+  <script type="importmap">{"imports": {"./js/apps.js": "./js/apps.js?v=028f34ed", "./js/data.js": "./js/data.js?v=028f34ed", "./js/games.js": "./js/games.js?v=028f34ed", "./js/icons.js": "./js/icons.js?v=028f34ed", "./js/main.js": "./js/main.js?v=028f34ed", "./js/room.js": "./js/room.js?v=028f34ed", "./js/sound.js": "./js/sound.js?v=028f34ed", "./js/wm.js": "./js/wm.js?v=028f34ed"}}</script>
+</head>
+<body>
+  <!-- Boot -->
+  <div id="boot" class="screen" hidden>
+    <div class="boot-logo">
+      <div class="logo-xp"><img class="logo-img" src="assets/logo.png" alt="Fluxxy"><sup>XP</sup></div>
+      <small>Video Editor Edition</small>
+    </div>
+    <div class="boot-bar"><i></i><i></i><i></i></div>
+    <p class="boot-foot">From lens to timeline</p>
+  </div>
+
+  <!-- Shutdown -->
+  <div id="shutdown" class="screen" hidden>
+    <p>It is now safe to close this tab.</p><small>(or click anywhere to boot again)</small>
+  </div>
+
+  <!-- Desktop -->
+  <div id="desktop" hidden>
+    <div id="wall"><i class="ly" data-ly="clouds-far"></i><i class="ly" data-ly="clouds-near"></i><i class="ly" data-ly="hill"></i><i class="ly" data-ly="grass"></i><i class="tint"></i></div>
+    <img id="watermark" src="assets/logo.png" alt="">
+    <div id="icons" role="list"></div>
+    <div id="windows"></div>
+    <div id="balloon" role="status"></div>
+    <div id="startmenu"></div>
+    <nav id="taskbar">
+      <button id="startbtn"><img class="start-f" src="assets/logo-f.png" alt=""><span>start</span></button>
+      <div id="tasks"></div>
+      <div id="tray">
+        <button id="tray-mail" title="Email Fluxxy">✉</button>
+        <button id="tray-ig" title="Instagram">◎</button>
+        <span id="clock"></span>
+      </div>
+    </nav>
+  </div>
+
+  <noscript><p style="padding:2rem;font-family:sans-serif">Fluxxy XP needs JavaScript. Email: workwithfluxxy@gmail.com</p></noscript>
+  <script type="module" src="js/main.js?v=028f34ed"></script>
+</body>
+</html>

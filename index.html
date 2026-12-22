@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fluxxy – Video Editor & Videographer</title>
+  <meta name="description" content="Walk into Fluxxy's editing room. Video editor (4+ years) and videographer: long form, short form, AI UGC, documentary, cinematic and real estate.">
+  <meta property="og:title" content="Fluxxy – Video Editor & Videographer">
+  <meta property="og:description" content="Shoot it. Cut it. Ship it. Step into my room and boot up the desk.">
+  <meta property="og:image" content="assets/wallpaper.jpg">
+  <meta name="theme-color" content="#120d16">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="css/room.css?v=028f34ed">
+  <script type="importmap">{"imports": {"./js/apps.js": "./js/apps.js?v=028f34ed", "./js/data.js": "./js/data.js?v=028f34ed", "./js/games.js": "./js/games.js?v=028f34ed", "./js/icons.js": "./js/icons.js?v=028f34ed", "./js/main.js": "./js/main.js?v=028f34ed", "./js/room.js": "./js/room.js?v=028f34ed", "./js/sound.js": "./js/sound.js?v=028f34ed", "./js/wm.js": "./js/wm.js?v=028f34ed"}}</script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="loader">
+    <img src="assets/logo.png" alt="Fluxxy">
+    <div class="lbar"><i></i></div>
+    <p>Unlocking the door…</p>
+  </div>
+
+  <div id="hint">Click around. <b>Click the computer</b> to boot up.</div>
+  <div id="tip" role="tooltip"></div>
+  <div id="toast" role="status"></div>
+  <div id="secrets" title="Things in the room you've clicked">✦ <b>0</b>/<span>0</span> found</div>
+
+  <aside id="hurry">
+    <button class="hurry-tab">In a hurry? ⚡</button>
+    <div class="hurry-body">
+      <img src="assets/avatar.png" alt="">
+      <div>
+        <b>Fluxxy</b> · Video Editor / Videographer
+        <p>4+ years editing, 1+ year shooting. Long form, short form, AI UGC & VSL, documentary, cinematic, real estate.</p>
+        <div class="hurry-btns">
+          <button data-go="">Boot the desk</button>
+          <button data-go="works">See the work</button>
+          <a href="mailto:workwithfluxxy@gmail.com">Email me</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <button id="sound" title="Sound">🔊</button>
+
+  <div id="radio" hidden>
+    <div class="radio-head"><span class="eq"><i></i><i></i><i></i><i></i></span><b>Fluxxy FM</b><small>Top Songs 2026</small><button class="rx" aria-label="Close player">×</button></div>
+    <div id="spotify-slot"></div>
+    <p class="radio-note">Logged-in Spotify users hear full songs; everyone else gets 30-second previews.</p>
+  </div>
+
+  <div id="lightbox" hidden>
+    <div class="lb-card">
+      <button class="lb-x" aria-label="Close">×</button>
+      <div class="lb-poster"><img alt=""></div>
+      <div class="lb-main">
+        <h2></h2><p class="lb-blurb"></p>
+        <div class="lb-player"></div>
+        <div class="lb-thumbs"></div>
+        <div class="lb-btns"><button class="lb-desk">Open in Fluxxy XP</button><a class="lb-yt" target="_blank" rel="noopener">Watch on YouTube ↗</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="os" hidden>
+    <div id="glass">
+      <iframe title="Fluxxy XP desktop" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write"></iframe>
+      <div class="crt"></div>
+    </div>
+    <button id="leave">‹ Back to room</button>
+  </div>
+
+  <noscript><p style="color:#fff;padding:2rem;font-family:sans-serif">The room needs JavaScript. <a href="os.html" style="color:#ff6b2b">Open the desktop</a> or email workwithfluxxy@gmail.com</p></noscript>
+  <script type="module" src="js/room.js?v=028f34ed"></script>
+</body>
+</html>
