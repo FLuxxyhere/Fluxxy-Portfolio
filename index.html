@@ -11,8 +11,8 @@
   <meta name="theme-color" content="#120d16">
   <link rel="icon" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
-  <link rel="stylesheet" href="room.css?v=fd13c3ec">
-  <script type="importmap">{"imports": {"./apps.js": "./apps.js?v=fd13c3ec", "./data.js": "./data.js?v=fd13c3ec", "./games.js": "./games.js?v=fd13c3ec", "./icons.js": "./icons.js?v=fd13c3ec", "./main.js": "./main.js?v=fd13c3ec", "./room.js": "./room.js?v=fd13c3ec", "./sound.js": "./sound.js?v=fd13c3ec", "./wm.js": "./wm.js?v=fd13c3ec"}}</script>
+  <link rel="stylesheet" href="room.css?v=fbbe75bd">
+  <script type="importmap">{"imports": {"./apps.js": "./apps.js?v=fbbe75bd", "./data.js": "./data.js?v=fbbe75bd", "./games.js": "./games.js?v=fbbe75bd", "./icons.js": "./icons.js?v=fbbe75bd", "./main.js": "./main.js?v=fbbe75bd", "./room.js": "./room.js?v=fbbe75bd", "./sound.js": "./sound.js?v=fbbe75bd", "./wm.js": "./wm.js?v=fbbe75bd"}}</script>
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -44,6 +44,16 @@
     </div>
   </aside>
 
+  <!-- phones held upright: name bar on top, big buttons at the bottom, the room in between -->
+  <header id="phonebar"><img src="avatar.png" alt=""><div><b>Fluxxy</b><small>Video Editor / Videographer</small></div></header>
+  <nav id="dock">
+    <i id="pantrack"><b></b></i>
+    <button data-go="" class="main"><span>🖥️</span>Start PC</button>
+    <button data-go="works"><span>🎬</span>My work</button>
+    <button data-go="contact"><span>✉️</span>Contact</button>
+    <button id="docksound"><span>🔊</span>Sound</button>
+  </nav>
+
   <button id="sound" title="Sound">🔊</button>
 
   <div id="radio" hidden>
@@ -74,6 +84,6 @@
   </div>
 
   <noscript><p style="color:#fff;padding:2rem;font-family:sans-serif">The room needs JavaScript. <a href="os.html" style="color:#ff6b2b">Open the desktop</a> or email workwithfluxxy@gmail.com</p></noscript>
-  <script type="module" src="room.js?v=fd13c3ec"></script>
+  <script type="module" src="room.js?v=fbbe75bd"></script>
 </body>
 </html>

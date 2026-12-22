@@ -1,7 +1,7 @@
 import { icons, img } from './icons.js';
 import { profile, categories } from './data.js';
 import { sound, isMuted, setMuted } from './sound.js';
-import { closeAll } from './wm.js';
+import { closeAll, goBack } from './wm.js';
 import * as A from './apps.js';
 import { openMines, openSnake } from './games.js';
 
@@ -28,7 +28,7 @@ function buildDesktop() {
   const d = $('#icons');
   desktopItems.forEach((it) => { new Image().src = `${it.id}.webp`; });   // ready before the boot screen ends
   d.innerHTML = desktopItems.map((it, i) => `
-    <button class="dicon" data-i="${i}" style="--x:${it.at[0]}%;--y:${it.at[1]}%;--px:${it.phone[0]}%;--py:${it.phone[1]}%;--k:${it.size};--l:${it.lift}%">
+    <button class="dicon" data-i="${i}" style="--x:${it.at[0]}%;--y:${it.at[1]}%;--px:${it.phone[0]}%;--py:${it.phone[1]}%;--lx:${13 + i % 4 * 24.7}%;--ly:${i < 4 ? 25 : 74}%;--k:${it.size};--l:${it.lift}%">
       <span class="dimg" style="background-image:url(${it.id}.webp)"></span><span class="dlabel">${it.label}</span>
     </button>`).join('');
   const els = [...d.children], open = (b) => desktopItems[b.dataset.i].open();
@@ -48,8 +48,8 @@ function buildDesktop() {
     dragged = true; drag.b.classList.add('drag');
     const { box, w, h } = drag, lim = (v, a, z) => Math.max(a, Math.min(z, v));
     const x = lim(e.clientX - drag.dx - box.left, w, box.width - w) / box.width * 100, y = lim(e.clientY - drag.dy - box.top, h, box.height - h) / box.height * 100;
-    ['--x', '--px'].forEach((p) => drag.b.style.setProperty(p, x + '%'));
-    ['--y', '--py'].forEach((p) => drag.b.style.setProperty(p, y + '%'));
+    ['--x', '--px', '--lx'].forEach((p) => drag.b.style.setProperty(p, x + '%'));
+    ['--y', '--py', '--ly'].forEach((p) => drag.b.style.setProperty(p, y + '%'));
     ground(drag.b);
   });
   const drop = () => { drag?.b.classList.remove('drag'); drag = null; };
@@ -62,7 +62,7 @@ function buildDesktop() {
   d.addEventListener('focusin', (e) => { if (e.target.matches('.dicon:focus-visible')) select(e.target); });
 
   const HORIZON = 56;                              // objects below this line hover over grass, so they cast a shadow on it
-  const ground = (b) => { const y = parseFloat(b.style.getPropertyValue(innerWidth <= 700 ? '--py' : '--y')); b.classList.toggle('ground', y > HORIZON); };
+  const ground = (b) => { const y = parseFloat(b.style.getPropertyValue(innerWidth <= 700 ? '--py' : innerHeight <= 480 ? '--ly' : '--y')); b.classList.toggle('ground', y > HORIZON); };
   els.forEach(ground); addEventListener('resize', () => els.forEach(ground));
 
   // float: every object bobs and sways on its own rhythm, and looks towards the mouse
@@ -160,16 +160,17 @@ function clock() {
   // time-of-day tint on the wallpaper
   const h = new Date().getHours();
   document.body.dataset.tod = h >= 6 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'sunset' : 'night';
+  $('#tray-room').onclick = goRoom;
   $('#tray-mail').onclick = A.openContact;
   $('#tray-ig').onclick = () => window.open(profile.socials[0].url, '_blank', 'noopener');
 }
 
 function balloon() {
   const b = $('#balloon');
-  b.innerHTML = `<button class="bx" aria-label="Close">×</button><b>Welcome to Fluxxy XP 👋</b><p>Double-click <u>My Works</u> to watch the edits, or <u>About Me</u> to say hi.</p>`;
+  b.innerHTML = `<button class="bx" aria-label="Close">×</button><b>Welcome to Fluxxy XP 👋</b><p>${matchMedia('(pointer: coarse)').matches || innerWidth <= 700 ? 'Tap' : 'Double-click'} <u>My Works</u> to watch the edits, or <u>About Me</u> to say hi.</p>`;
   b.classList.add('show');
   b.onclick = (e) => { b.classList.remove('show'); if (!e.target.closest('.bx')) A.openWorks(); };
-  setTimeout(() => b.classList.remove('show'), 9000);
+  setTimeout(() => b.classList.remove('show'), innerWidth <= 700 ? 5000 : 9000);
 }
 
 // ── Boot / shut down ── ────────────────────────────────────
@@ -186,6 +187,8 @@ function desktop(skipSound) {
 }
 const inRoom = window.parent !== window;
 function goRoom() { if (inRoom) window.parent.postMessage({ type: 'fluxxy:room' }, location.origin); else location.href = './'; }
+if (inRoom) addEventListener('fluxxy-wins', (e) => window.parent.postMessage({ type: 'fluxxy:wins', n: e.detail }, location.origin));
+addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.type === 'fluxxy:back') goBack(); });
 // the room page can ask the desktop to open a window
 addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.type === 'fluxxy:open') { if ($('#desktop').hidden) { ['#boot', '#shutdown'].forEach((s) => { $(s).hidden = true; }); desktop(true); } A.runCommand(e.data.cmd); } });
 

@@ -11,6 +11,9 @@ const HI = (params.get('hi') || '').replace(/[^\p{L}\p{N} &.'-]/gu, '').slice(0,
 const DIR = './';
 const GROUPS = ['sun', 'lamp', 'neon', 'glow'];
 const ASPECT = 2; // every render is 2:1
+const phone = matchMedia('(max-width: 700px) and (orientation: portrait)');
+const touchy = matchMedia('(pointer: coarse)').matches || innerWidth <= 700;
+let VW = innerWidth, VH = innerHeight, VT = 0; // the picture's own box; on phones it sits between the name bar and the dock
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ── WebGL ────────────────────────────────────────────────────
@@ -91,7 +94,7 @@ function drawScreen(blink) {
   g.fillStyle = '#00309c'; g.fillRect(0, 0, w, 96); g.fillRect(0, h - 96, w, 96); g.fillStyle = '#ff9a3c'; g.fillRect(0, h - 98, w, 3); g.fillStyle = '#ffffff88'; g.fillRect(0, 96, w, 2);
   const lw = 620, lh = lw * logo.height / logo.width; g.drawImage(logo, (w - lw) / 2 + 10, 225, lw, lh);
   g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '36px Tahoma, sans-serif'; g.fillText('Video Editor / Videographer', w / 2, 500);
-  if (blink) { g.font = 'bold 38px Tahoma, sans-serif'; g.fillStyle = '#ffe08a'; g.fillText('▶  click to start', w / 2, 585); }
+  if (blink) { g.font = 'bold 38px Tahoma, sans-serif'; g.fillStyle = '#ffe08a'; g.fillText(touchy ? '▶  tap to start' : '▶  click to start', w / 2, 585); }
   g.fillStyle = '#0000001c'; for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 2);
 }
 function drawInk() {
@@ -120,7 +123,7 @@ const isIdle = () => stage === 'room' && !busy;
 // ── Framing: which part of the 2:1 picture fills the window ──
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 function frameView(t) {
-  const va = innerWidth / innerHeight, cover = Math.min(1, ASPECT / va);
+  const va = VW / VH, cover = Math.min(1, ASPECT / va);
   const hA = cover * 0.965;
   const s = quads.at(-1).screen, gw = s[1][0] - s[0][0], gh = s[2][1] - s[1][1];
   const hB = Math.min(cover, Math.max(gh / 0.86, (gw / 0.94) * ASPECT / va));
@@ -128,7 +131,7 @@ function frameView(t) {
   const cxA = 0.5 + pan, cxB = (s[0][0] + s[1][0]) / 2, cyB = (s[0][1] + s[2][1]) / 2;
   return [clamp(cxA + (cxB - cxA) * t, w / 2, 1 - w / 2), clamp(0.5 + (cyB - 0.5) * t, h / 2, 1 - h / 2), w, h];
 }
-const toPic = (x, y) => { const f = frameView(k); return [f[0] + (x / innerWidth - 0.5) * f[2], f[1] + (y / innerHeight - 0.5) * f[3]]; };
+const toPic = (x, y) => { const f = frameView(k); return [f[0] + (x / VW - 0.5) * f[2], f[1] + ((y - VT) / VH - 0.5) * f[3]]; };
 
 // ── UI: tooltip, toast, counter ──────────────────────────────
 const tip = $('#tip'), toastEl = $('#toast'), secretsEl = $('#secrets'), found = new Set();
@@ -142,9 +145,11 @@ function discover(id) {
 }
 
 // ── Picking ──────────────────────────────────────────────────
-function pick(x, y) {
+function pick(x, y, finger) {
   const [u, v] = toPic(x, y), W = maskPx.width, H = maskPx.height;
-  for (const [dx, dy] of [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]]) { // forgiving on thin things
+  const near = [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]];
+  if (finger) for (const r of [10, 17]) for (let a = 0; a < 8; a++) near.push([Math.round(Math.cos(a * 0.785) * r), Math.round(Math.sin(a * 0.785) * r)]);
+  for (const [dx, dy] of near) { // forgiving on thin things
     const i = (clamp(Math.round(v * H) + dy, 0, H - 1) * W + clamp(Math.round(u * W) + dx, 0, W - 1)) * 4;
     const id = IDS[Math.round(maskPx.data[i] / 8)]; if (id) return id;
   }
@@ -155,16 +160,23 @@ function setHover(id, x, y) {
   if (id && x != null) { tip.textContent = LABEL[id]; tip.style.left = Math.min(x, innerWidth - 210) + 'px'; tip.style.top = y + 'px'; }
   tip.classList.toggle('show', !!id && x != null);
 }
-let down = null;
+let down = null, glide = 0, tour = null; // glide = the swipe keeps rolling after the finger lifts
+const panLim = () => Math.max(0, (1 - frameView(0)[2]) / 2);
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'mouse') { mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1; setHover(isIdle() ? pick(e.clientX, e.clientY) : '', e.clientX, e.clientY); }
-  else if (down && isIdle()) { const f = frameView(0); const lim = Math.max(0, (1 - f[2]) / 2); pan = clamp(down.pan - (e.clientX - down.x) / innerWidth * f[2], -lim, lim); }
+  else if (down && isIdle()) {
+    const f = frameView(0), was = pan; pan = clamp(down.pan - (e.clientX - down.x) / VW * f[2], -panLim(), panLim());
+    const dt = Math.max(1, e.timeStamp - down.t); down.t = e.timeStamp; down.v = (down.v || 0) * 0.6 + (pan - was) / dt * 1000 * 0.4;
+    if (Math.abs(e.clientX - down.x) > 60) $('#hint').classList.add('gone');
+  }
 });
 canvas.addEventListener('pointerleave', () => setHover(''));
-canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, pan }; if (e.pointerType !== 'mouse') try { canvas.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } });
+canvas.addEventListener('pointerdown', (e) => { tour = null; glide = 0; down = { x: e.clientX, y: e.clientY, pan, t: e.timeStamp }; if (e.pointerType !== 'mouse') try { canvas.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } });
+canvas.addEventListener('pointercancel', () => { down = null; });
 canvas.addEventListener('pointerup', (e) => {
-  const d = down; down = null; if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9 || !isIdle()) return;
-  const id = pick(e.clientX, e.clientY); if (!id) return;
+  const d = down; down = null; if (d && e.pointerType !== 'mouse' && e.timeStamp - d.t < 60) glide = d.v || 0;
+  if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9 || !isIdle()) return;
+  glide = 0; const id = pick(e.clientX, e.clientY, e.pointerType !== 'mouse'); if (!id) return;
   if (e.pointerType !== 'mouse') { setHover(id); setTimeout(() => setHover(''), 500); }
   act(id);
 });
@@ -224,22 +236,22 @@ const T = {};
 
 // ── The desktop, running on the glass ────────────────────────
 const os = $('#os'), glass = $('#glass'), frame = os.querySelector('iframe');
-let osReady = false;
+let osReady = false, deskFull = false;
 frame.addEventListener('load', () => { if (frame.getAttribute('src')) osReady = true; });
 const send = (cmd) => frame.contentWindow?.postMessage({ type: 'fluxxy:open', cmd }, location.origin);
 function placeGlass() {
-  const f = frameView(1), q = quads.at(-1).screen, X = (u) => ((u - f[0]) / f[2] + 0.5) * innerWidth, Y = (v) => ((v - f[1]) / f[3] + 0.5) * innerHeight;
+  const f = frameView(1), q = quads.at(-1).screen, X = (u) => ((u - f[0]) / f[2] + 0.5) * VW, Y = (v) => ((v - f[1]) / f[3] + 0.5) * VH + VT;
   const x = X(q[0][0]), y = Y(q[0][1]), w = X(q[1][0]) - x, h = Y(q[2][1]) - y;
   const full = innerWidth / innerHeight < 1.1 || w < 520;                       // phones: use the whole screen
-  os.classList.toggle('full', full);
-  Object.assign(glass.style, full ? { left: 0, top: 0, width: '100%', height: '100%' } : { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  os.classList.toggle('full', full); deskFull = full;
+  Object.assign(glass.style, full ? { left: '', top: '', width: '', height: '' } : { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
   const s = full ? 1 : Math.min(1, w / 960);                                    // keep the desktop roomy on small laptops
   Object.assign(frame.style, { width: 100 / s + '%', height: 100 / s + '%', transform: `scale(${s})` });
 }
 async function bootDesk(cmd = null) {
   if (stage === 'desk') { if (cmd) send(cmd); return; }
   if (busy) return;
-  busy = true; stage = 'moving'; setHover(''); $('#hint').classList.add('gone'); sound('open');
+  busy = true; stage = 'moving'; glide = 0; tour = null; deskOpen = true; sync(); setHover(''); $('#hint').classList.add('gone'); sound('open');
   const ready = stills.b ? null : loadSet('b');
   if (!frame.getAttribute('src')) frame.src = 'os.html' + (new URL(import.meta.url).search || '?v=0') + (cmd ? `&desktop&open=${cmd}` : ''); else if (cmd && osReady) send(cmd);
   getFilm('out');
@@ -247,23 +259,48 @@ async function bootDesk(cmd = null) {
   if (ready) await ready;
   await runFilm('in');
   placeGlass(); os.hidden = false; void os.offsetWidth; os.classList.add('on'); document.body.classList.add('at-desk');
-  stage = 'desk'; busy = false; setTimeout(() => frame.focus(), 400);
+  stage = 'desk'; busy = false; sync(); setTimeout(() => frame.focus(), 400);
 }
 async function leaveDesk() {
   if (stage !== 'desk') return;
-  stage = 'moving'; busy = true; os.classList.remove('on'); document.body.classList.remove('at-desk'); await wait(260); os.hidden = true;
+  stage = 'moving'; busy = true; deskOpen = false; sync(); os.classList.remove('on'); document.body.classList.remove('at-desk'); await wait(260); os.hidden = true;
   await runFilm('out'); stage = 'room'; busy = false; mx = my = 0;
 }
 $('#leave').onclick = leaveDesk;
-addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.type === 'fluxxy:room') leaveDesk(); });
+addEventListener('message', (e) => {
+  if (e.origin !== location.origin) return;
+  if (e.data?.type === 'fluxxy:room') leaveDesk();
+  if (e.data?.type === 'fluxxy:wins') { wins = e.data.n; sync(); }
+});
+
+// ── Phone back button: closes the top window, then the desktop, and only then leaves the site ──
+let deskOpen = false, wins = 0, depth = 0, skip = 0, syncT;
+function sync() {
+  if (!touchy) return;
+  clearTimeout(syncT);
+  syncT = setTimeout(() => {
+    if (skip) return sync();
+    const n = deskOpen ? 1 + wins : lb.hidden ? 0 : 1;
+    if (n < depth) { skip = 1; history.go(n - depth); depth = n; } else while (depth < n) history.pushState({ d: ++depth }, '');
+  }, 40);
+}
+addEventListener('popstate', (e) => {
+  const n = e.state?.d || 0;
+  if (skip) { if (n > depth) history.back(); else skip = 0; return; }   // video players can leave extra steps behind: walk past them
+  const back = n <= depth; depth = n;
+  if (back) { if (!lb.hidden) closePoster(); else if (deskOpen && wins) frame.contentWindow.postMessage({ type: 'fluxxy:back' }, location.origin); else leaveDesk(); }
+  sync();
+});
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && stage === 'desk' && lb.hidden) leaveDesk(); });
 
 // ── Hurry panel + sound ──────────────────────────────────────
 $('#hurry .hurry-tab').onclick = () => $('#hurry').classList.toggle('open');
 $('#hurry').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { $('#hurry').classList.remove('open'); bootDesk(b.dataset.go || null); } });
 const sbtn = $('#sound');
-const paintSound = () => { sbtn.textContent = isMuted() ? '🔇' : '🔊'; };
-sbtn.onclick = () => { setMuted(!isMuted()); paintSound(); }; paintSound();
+const dsnd = $('#docksound');
+const paintSound = () => { sbtn.textContent = dsnd.firstElementChild.textContent = isMuted() ? '🔇' : '🔊'; };
+$('#dock').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b && isIdle()) bootDesk(b.dataset.go || null); });
+sbtn.onclick = dsnd.onclick = () => { setMuted(!isMuted()); paintSound(); }; paintSound();
 
 // ── Radio: Spotify playlist in the room ─────────────────────
 const radio = $('#radio');
@@ -309,25 +346,31 @@ function openPoster(cat) {
   thumbs.querySelectorAll('span').forEach((sp, i) => { sp.textContent = cat.videos[i].title; });
   thumbs.querySelectorAll('button').forEach((b, i) => { b.onclick = () => play(i); });
   lb.querySelector('.lb-desk').onclick = () => { closePoster(); bootDesk(cat.id); };
-  play(0);
-  lb.hidden = false; busy = true; setHover(null);
+  lb.querySelector('.lb-player').innerHTML = ''; setTimeout(() => { if (!lb.hidden) play(0); }, 150);   // after the back-button step is saved
+  lb.hidden = false; lb.firstElementChild.scrollTop = 0; busy = true; glide = 0; setHover(''); sync();
 }
-function closePoster() { lb.hidden = true; lb.querySelector('.lb-player').innerHTML = ''; busy = false; }
+function closePoster() { lb.hidden = true; lb.querySelector('.lb-player').innerHTML = ''; busy = false; sync(); }
 lb.querySelector('.lb-x').onclick = closePoster;
 lb.addEventListener('click', (e) => { if (e.target === lb) closePoster(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lb.hidden) closePoster(); });
 
 // ── Loop ─────────────────────────────────────────────────────
 function resize() {
-  const d = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.round(innerWidth * d); canvas.height = Math.round(innerHeight * d);
+  const d = Math.min(devicePixelRatio || 1, 2); const r = canvas.getBoundingClientRect(); VW = r.width || innerWidth; VH = r.height || innerHeight; VT = r.top;
+  canvas.width = Math.round(VW * d); canvas.height = Math.round(VH * d); pan = clamp(pan, -panLim(), panLim());
   gl.viewport(0, 0, canvas.width, canvas.height); if (stage === 'desk') placeGlass();
 }
 addEventListener('resize', resize);
 const lerpQuad = (a, b, t) => a.map((p, i) => [p[0] + (b[i][0] - p[0]) * t, p[1] + (b[i][1] - p[1]) * t]);
+const track = $('#pantrack b'); let panWas = null;
 let last = performance.now(), blinkWas = null;
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - last) / 1000), t = now / 1000; last = now;
+  if (stage === 'desk' && deskFull) return;      // the desktop covers the room: let the phone rest
+  if (tour !== null && isIdle()) { tour += dt; const p = clamp(tour / 3.4, 0, 1); pan = Math.sin(p * Math.PI * 2) * Math.min(0.07, panLim()) * (1 - p * 0.4); if (p === 1) { tour = null; pan = 0; } }
+  else if (Math.abs(glide) > 0.004) { pan = clamp(pan + glide * dt, -panLim(), panLim()); glide *= Math.exp(-dt * 3.6); }
+  if (phone.matches && pan !== panWas) { panWas = pan; const w = frameView(0)[2]; track.style.width = w * 100 + '%'; track.style.left = (0.5 + pan - w / 2) * 100 + '%'; }
   const e = 1 - Math.exp(-dt * 9), es = 1 - Math.exp(-dt * 4.5);
   for (const i of [0, 1, 2]) { light.sun[i] += (want.sun[i] - light.sun[i]) * es; light.neon[i] += (want.neon[i] - light.neon[i]) * e; }
   light.lamp += (want.lamp - light.lamp) * (1 - Math.exp(-dt * 16)); light.glow += (want.glow - light.glow) * e;
@@ -360,7 +403,8 @@ function loop(now) {
     drawScreen(true); drawInk(); scrTex = newTex(scrC); inkTex = newTex(inkC);
   } catch (err) { console.error(err); $('#loader p').innerHTML = 'The room did not load. <a href="os.html" style="color:#ff9a5a">Open the desktop instead</a>'; return; }
   bindAll(); updateSecrets(); resize(); requestAnimationFrame(loop);
-  if (innerWidth / innerHeight < 1) $('#hint').innerHTML = 'Swipe to look around. <b>Tap the computer</b> to boot up.';
+  if (touchy) $('#hint').innerHTML = 'Swipe to look around. <b>Tap anything.</b>';
+  if (phone.matches && !calm && !params.has('desk')) setTimeout(() => { if (isIdle() && !down) tour = 0; }, 1000); // a slow look left and right shows there is more
   $('#loader').classList.add('done');
   if (params.has('desk')) bootDesk(); else setTimeout(() => { getFilm('in'); if (!stills.b) loadSet('b'); }, 600); // fetch the close-up quietly
 })();

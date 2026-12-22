@@ -12,7 +12,7 @@ export function openMines() {
     content: `<div class="mines">
       <div class="mbar"><select class="lvl"><option value="easy">Easy</option><option value="medium">Medium</option></select>
       <span class="lcd left">010</span><button class="face" title="New game">🙂</button><span class="lcd time">000</span></div>
-      <div class="mgrid"></div><p class="mhelp">Right-click (or long-press) to flag</p></div>`,
+      <div class="mgrid"></div><p class="mhelp">${matchMedia('(pointer: coarse)').matches ? 'Tap to open, hold to flag' : 'Right-click (or long-press) to flag'}</p></div>`,
   });
   const grid = el.querySelector('.mgrid'), face = el.querySelector('.face'), left = el.querySelector('.left'), time = el.querySelector('.time'), lvl = el.querySelector('.lvl');
   let W, H, N, cells, opened, flags, over, started, timer, secs;
@@ -20,11 +20,13 @@ export function openMines() {
 
   function reset() {
     [W, H, N] = LEVELS[lvl.value];
+    const c = matchMedia('(max-width: 700px), (max-height: 480px)').matches ? Math.max(22, Math.min(40, Math.floor((innerWidth - 24) / W), Math.floor((innerHeight - 200) / H))) : 24;   // finger-sized squares on phones
+    grid.style.setProperty('--c', c + 'px');
     el.style.width = (W * 24 + 34) + 'px'; el.style.height = (H * 24 + 150) + 'px';
     cells = Array.from({ length: W * H }, () => ({ mine: false, n: 0, open: false, flag: false }));
     opened = 0; flags = 0; over = false; started = false; secs = 0;
     clearInterval(timer); time.textContent = '000'; left.textContent = pad(N); face.textContent = '🙂';
-    grid.style.gridTemplateColumns = `repeat(${W}, 24px)`;
+    grid.style.gridTemplateColumns = `repeat(${W}, ${c}px)`;
     grid.innerHTML = cells.map((_, i) => `<button class="mc" data-i="${i}"></button>`).join('');
   }
   const nb = (i) => { const x = i % W, y = (i / W) | 0, r = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < W && ny < H) r.push(ny * W + nx); } return r; };
@@ -64,8 +66,10 @@ export function openMines() {
     grid.children[i].textContent = c.flag ? '🚩' : ''; left.textContent = pad(N - flags);
   }
   grid.addEventListener('click', (e) => { const b = e.target.closest('.mc'); if (b) click(+b.dataset.i); });
-  grid.addEventListener('contextmenu', (e) => { e.preventDefault(); const b = e.target.closest('.mc'); if (b) flag(+b.dataset.i); });
-  let press; grid.addEventListener('touchstart', (e) => { const b = e.target.closest('.mc'); if (!b) return; press = setTimeout(() => { flag(+b.dataset.i); press = 'done'; }, 450); }, { passive: true });
+  grid.addEventListener('contextmenu', (e) => { e.preventDefault(); if (press) return; const b = e.target.closest('.mc'); if (b) flag(+b.dataset.i); });
+  let press = null; const drop = () => { if (press !== 'done') clearTimeout(press); press = null; };
+  grid.addEventListener('touchmove', () => { if (press !== 'done') drop(); }, { passive: true }); grid.addEventListener('touchcancel', () => setTimeout(() => { press = null; }, 500));
+  grid.addEventListener('touchstart', (e) => { const b = e.target.closest('.mc'); if (!b) return; press = setTimeout(() => { flag(+b.dataset.i); press = 'done'; }, 450); }, { passive: true });
   grid.addEventListener('touchend', (e) => { if (press === 'done') e.preventDefault(); clearTimeout(press); press = null; });
   grid.addEventListener('pointerdown', () => { if (!over) face.textContent = '😮'; });
   addEventListener('pointerup', () => { if (!over && document.body.contains(el)) face.textContent = '🙂'; });
@@ -83,7 +87,7 @@ export function openSnake() {
     content: `<div class="snake">
       <div class="sbar"><span>Score <b class="sc">0</b></span><span>Best <b class="best">0</b></span></div>
       <canvas width="400" height="400"></canvas>
-      <div class="sover"><h3>Grass Snake</h3><p>Arrows / WASD or swipe.<br>Eat the red clips. Don't bite the timeline.</p><button class="xbtn">Play</button></div>
+      <div class="sover"><h3>Grass Snake</h3><p>${matchMedia('(pointer: coarse)').matches ? 'Swipe anywhere to steer.' : 'Arrows / WASD or swipe.'}<br>Eat the red clips. Don't bite the timeline.</p><button class="xbtn">Play</button></div>
     </div>`,
   });
   const cv = el.querySelector('canvas'), g = cv.getContext('2d'), sc = el.querySelector('.sc'), best = el.querySelector('.best'), ov = el.querySelector('.sover');
@@ -123,8 +127,9 @@ export function openSnake() {
   const keys = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
   function onKey(e) { if (!el.classList.contains('focused')) return; const k = keys[e.key]; if (k) { e.preventDefault(); turn(...k); } }
   addEventListener('keydown', onKey);
-  let tx, ty; cv.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
-  cv.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; if (Math.abs(dx) > Math.abs(dy)) turn(Math.sign(dx), 0); else turn(0, Math.sign(dy)); });
+  let tx, ty; const area = el.querySelector('.snake');   // swipe anywhere in the window, the turn happens while the finger moves
+  area.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  area.addEventListener('touchmove', (e) => { const x = e.touches[0].clientX, y = e.touches[0].clientY, dx = x - tx, dy = y - ty; if (Math.hypot(dx, dy) < 22) return; tx = x; ty = y; if (Math.abs(dx) > Math.abs(dy)) turn(Math.sign(dx), 0); else turn(0, Math.sign(dy)); }, { passive: true });
   ov.querySelector('button').onclick = start;
   snake = [{ x: 8, y: 10 }]; dir = { x: 1, y: 0 }; food = { x: 14, y: 10 }; draw();
 }

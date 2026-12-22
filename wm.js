@@ -3,7 +3,12 @@ import { sound } from './sound.js';
 
 const layer = () => document.getElementById('windows');
 const tasks = () => document.getElementById('tasks');
-const isMobile = () => window.matchMedia('(max-width: 700px)').matches;
+const isMobile = () => window.matchMedia('(max-width: 700px), (max-height: 480px)').matches;
+
+// tells the page how many things the phone's back button can close
+export const changed = () => dispatchEvent(new CustomEvent('fluxxy-wins', { detail: [...wins.values()].reduce((n, w) => n + (w.el.classList.contains('minimised') ? 0 : 1 + (w.el._deep ? 1 : 0)), 0) }));
+const topWin = () => [...wins.entries()].filter(([, o]) => !o.el.classList.contains('minimised')).sort((a, b) => b[1].el.style.zIndex - a[1].el.style.zIndex)[0];
+export function goBack() { const t = topWin(); if (t) t[1].el._deep ? t[1].el._up() : closeWindow(t[0]); }
 
 let z = 10;
 let cascade = 0;
@@ -80,6 +85,8 @@ export function focus(id) {
   w.el.style.zIndex = ++z;
   w.el.classList.add('focused');
   w.task.classList.add('active');
+  tasks().scrollLeft = w.task.offsetLeft - tasks().offsetLeft - 60;   // phones: keep the open one in sight
+  changed();
 }
 
 export function closeWindow(id) {
@@ -90,13 +97,15 @@ export function closeWindow(id) {
   setTimeout(() => { w.el.remove(); }, 140);
   w.task.remove();
   wins.delete(id);
-  const top = [...wins.entries()].filter(([, o]) => !o.el.classList.contains('minimised')).sort((a, b) => b[1].el.style.zIndex - a[1].el.style.zIndex)[0];
+  const top = topWin();
   if (top) focus(top[0]);
+  changed();
 }
 
 export function minimise(id) {
   const w = wins.get(id); if (!w) return;
   w.el.classList.add('minimised'); w.el.classList.remove('focused'); w.task.classList.remove('active');
+  const top = topWin(); if (top) focus(top[0]); else changed();
 }
 function restore(id) { const w = wins.get(id); if (w) w.el.classList.remove('minimised'); }
 function toggleMax(id) {

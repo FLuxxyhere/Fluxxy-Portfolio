@@ -1,4 +1,4 @@
-import { openWindow, closeWindow, existing } from './wm.js';
+import { openWindow, closeWindow, existing, changed } from './wm.js';
 import { icons, img } from './icons.js';
 import { profile, categories, notes, spotifyPlaylist } from './data.js';
 import { sound } from './sound.js';
@@ -100,6 +100,7 @@ export function openWorks(catId = null) {
   const status = el.querySelector('.statusbar');
 
   const show = (id) => {
+    el._deep = !!id; changed();
     el.querySelectorAll('[data-cat]').forEach((a) => a.classList.toggle('on', a.dataset.cat === (id || '')));
     if (!id) {
       addr.textContent = 'C:\\Fluxxy\\My Works';
@@ -132,7 +133,7 @@ export function openWorks(catId = null) {
     const f = e.target.closest('[data-open]'); if (f) { show(f.dataset.open); return; }
     const v = e.target.closest('[data-yt]'); if (v) { const vid = allVideos().find((x) => x.yt === v.dataset.yt); openPlayer(vid); }
   });
-  back.onclick = () => show(null);
+  back.onclick = el._up = () => show(null);
   el._nav = show;
   show(catId);
 }
@@ -146,10 +147,10 @@ export function openPlayer(v) {
     content: `<div class="player">
       <div class="pscreen"></div>
       <div class="pbar">
-        <button class="xbtn sm prev">⏮ Prev</button>
+        <button class="xbtn sm prev">⏮<span class="wide"> Prev</span></button>
         <div class="pinfo"><b></b><span></span></div>
-        <a class="xbtn sm yt" target="_blank" rel="noopener">Open on YouTube</a>
-        <button class="xbtn sm next">Next ⏭</button>
+        <a class="xbtn sm yt" target="_blank" rel="noopener"><span class="wide">Open on </span>YouTube</a>
+        <button class="xbtn sm next"><span class="wide">Next </span>⏭</button>
       </div></div>`,
   });
   let i = list.findIndex((x) => x.yt === v.yt);
